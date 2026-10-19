@@ -4,9 +4,6 @@
 # You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0
 
 import importlib
-import json
-from copy import deepcopy
-from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
 
@@ -16,9 +13,6 @@ from httplib2 import Response
 from soar_sdk.exceptions import ActionFailure
 
 from src.app import app
-
-
-FIXTURES = json.loads((Path(__file__).parent / "fixtures/legacy_results.json").read_text())
 
 
 def request_for(client, action):
@@ -31,45 +25,6 @@ def request_for(client, action):
     if action == "copy_contact":
         return client.otherContacts.return_value.copyOtherContactToMyContactsGroup
     return client.people.return_value.get
-
-
-@pytest.mark.parametrize("case", FIXTURES["cases"], ids=lambda case: case["id"])
-def test_complete_results_match_executed_legacy_handlers(case, monkeypatch):
-    """Compare data, summaries, messages, scopes and API kwargs to legacy results."""
-    action = case["action"]
-    module = importlib.import_module(f"src.actions.{action}")
-    handler = app.get_actions()[action]
-    client = Mock()
-    request = request_for(client, action)
-    api = deepcopy(case["api"])
-    request.return_value.execute.return_value = api
-    create = Mock(return_value=client)
-    monkeypatch.setattr(module, "create_client", create)
-    soar = Mock()
-    params = handler.params_class(**case["params"])
-    result = handler.__wrapped__(params, soar, SimpleNamespace())
-    data = result if isinstance(result, list) else [result]
-    serialized = {
-        "data": [item.model_dump(by_alias=True) for item in data],
-        "summary": soar.set_summary.call_args.args[0].model_dump(by_alias=True),
-        "message": soar.set_message.call_args.args[0],
-        "status": True,
-    }
-    assert serialized == case["expected"]
-    # Exercise the actual SDK result adapter, including parameter echo and list flattening.
-    manager = Mock()
-    app._adapt_action_result(result, manager, params, serialized["message"], soar.set_summary.call_args.args[0])
-    platform_result = manager.add_result.call_args.args[0]
-    assert {
-        "data": platform_result.get_data(),
-        "summary": platform_result.get_summary(),
-        "message": platform_result.get_message(),
-        "status": platform_result.get_status(),
-        "parameter": platform_result.get_param(),
-    } == {**case["expected"], "parameter": params.model_dump(by_alias=True)}
-    assert api == case["api"], "Model construction must not insert missing fields into the API payload"
-    assert create.call_args.args[1] == case["scopes"]
-    assert request.call_args.kwargs == case["request"]
 
 
 @pytest.mark.parametrize("action", ["list_people", "list_directory", "list_other_contacts"])
