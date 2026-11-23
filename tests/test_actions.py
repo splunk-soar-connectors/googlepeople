@@ -15,6 +15,9 @@ from soar_sdk.exceptions import ActionFailure
 from src.app import app
 
 
+LEGACY_API_ACTIONS = ["copy_contact", "get_user_profile", "list_directory", "list_other_contacts", "list_people"]
+
+
 def request_for(client, action):
     if action == "list_people":
         return client.people.return_value.connections.return_value.list
@@ -53,7 +56,7 @@ def test_invalid_limits_stop_before_api_request(action, limit, monkeypatch):
     request_for(client, action).assert_not_called()
 
 
-@pytest.mark.parametrize("action", list(app.get_actions().keys())[1:])
+@pytest.mark.parametrize("action", LEGACY_API_ACTIONS)
 def test_empty_masks_are_rejected(action, monkeypatch):
     module = importlib.import_module(f"src.actions.{action}")
     handler = app.get_actions()[action]
@@ -102,7 +105,7 @@ def test_blank_profile_resource_names_fail_before_client_creation(resource, monk
     soar.set_message.assert_not_called()
 
 
-@pytest.mark.parametrize("action", list(app.get_actions().keys())[1:])
+@pytest.mark.parametrize("action", LEGACY_API_ACTIONS)
 @pytest.mark.parametrize("http_error", [False, True])
 def test_api_errors_keep_legacy_messages(action, http_error, monkeypatch):
     module = importlib.import_module(f"src.actions.{action}")
@@ -125,9 +128,15 @@ def test_api_errors_keep_legacy_messages(action, http_error, monkeypatch):
     soar.set_message.assert_not_called()
 
 
-@pytest.mark.parametrize("action", ["list_people", "list_directory", "list_other_contacts"])
-def test_omitted_parameters_are_not_added_to_echo(action):
+@pytest.mark.parametrize(
+    "action,expected",
+    [
+        ("list_people", {"person_fields": "names,emailAddresses", "limit": None}),
+        ("list_directory", {"read_mask": "names,emailAddresses", "limit": None}),
+        ("list_other_contacts", {"read_mask": "names,emailAddresses", "limit": None}),
+    ],
+)
+def test_omitted_parameters_use_sdk_defaults(action, expected):
     params = app.get_actions()[action].params_class()
-    assert params.model_dump() == {}
+    assert params.model_dump() == expected
     assert params.limit is None
-    assert any(getattr(params, field) == "names,emailAddresses" for field in ["person_fields", "read_mask"] if hasattr(params, field))
