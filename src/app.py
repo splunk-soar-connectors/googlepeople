@@ -16,20 +16,16 @@ from html import unescape
 
 from soar_sdk.abstract import SOARClient
 from soar_sdk.app import App
-from soar_sdk.asset import AssetField, BaseAsset, FieldCategory
 from soar_sdk.exceptions import ActionFailure
 from soar_sdk.logging import getLogger
 
+from .actions import register_actions
+from .asset import Asset
 from .consts import GOOGLE_CONTACTS_SCOPE
 from .helper import create_client, error_message
 
 
 logger = getLogger()
-
-
-class Asset(BaseAsset):
-    key_json: str = AssetField(description="Contents of service account JSON file", sensitive=True, category=FieldCategory.CONNECTIVITY)
-    login_email: str = AssetField(description="Login email", category=FieldCategory.CONNECTIVITY)
 
 
 app = App(
@@ -69,7 +65,7 @@ def test_connectivity(soar: SOARClient, asset: Asset) -> None:
     logger.info("Test Connectivity Passed")
 
 
-from .actions import copy_contact, get_user_profile, list_directory, list_other_contacts, list_people, make_request  # noqa: F401
+register_actions(app)
 
 
 if __name__ == "__main__":

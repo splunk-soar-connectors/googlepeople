@@ -17,11 +17,15 @@ from urllib.parse import parse_qsl, unquote, urlsplit
 
 from soar_sdk.action_results import MakeRequestOutput
 from soar_sdk.exceptions import ActionFailure
+from soar_sdk.logging import getLogger
 from soar_sdk.params import MakeRequestParams, Param
 
-from ..app import Asset, app, logger
+from ..asset import Asset
 from ..consts import GOOGLE_CONTACTS_SCOPE
 from ..helper import create_credentials
+
+
+logger = getLogger()
 
 
 PEOPLE_API_BASE_URL = "https://people.googleapis.com"
@@ -110,7 +114,6 @@ def _parse_query_parameters(raw_parameters: str | None) -> dict | list[tuple[str
     return parsed
 
 
-@app.make_request()
 def make_request(params: GooglePeopleMakeRequestParams, asset: Asset) -> MakeRequestOutput:
     """Send an authenticated request to a relative Google People API v1 endpoint."""
     # Manifest generation runs without app dependencies; keep runtime-only imports local.

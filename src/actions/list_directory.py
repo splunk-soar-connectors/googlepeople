@@ -17,10 +17,9 @@ from soar_sdk.action_results import ActionOutput, OutputField, PermissiveActionO
 from soar_sdk.exceptions import ActionFailure
 from soar_sdk.params import Param, Params
 
-from ..app import Asset, app
+from ..asset import Asset
 from ..consts import GOOGLE_DIRECTORY_SCOPE_READ_ONLY, GOOGLE_LIST_DIRECTORY_FAILED_MESSAGE
 from ..helper import create_client, error_message, normalize_mask, paginate, validate_limit
-from ..views import render_list_directory
 
 
 class ListDirectoryParams(Params):
@@ -100,15 +99,6 @@ class ListDirectorySummary(ActionOutput):
     total_people_returned: int = OutputField(example_values=[7])
 
 
-@app.action(
-    name="list directory",
-    identifier="list_directory",
-    description="Lists all contacts and profiles in the user's domain directory",
-    action_type="investigate",
-    read_only=True,
-    summary_type=ListDirectorySummary,
-    view_handler=render_list_directory,
-)
 def list_directory(params: ListDirectoryParams, soar: SOARClient, asset: Asset) -> list[ListDirectoryOutput]:
     """Lists all contacts and profiles in the user's domain directory."""
     client = create_client(asset, [GOOGLE_DIRECTORY_SCOPE_READ_ONLY])

@@ -17,7 +17,7 @@ from soar_sdk.action_results import ActionOutput, OutputField, PermissiveActionO
 from soar_sdk.exceptions import ActionFailure
 from soar_sdk.params import Param, Params
 
-from ..app import Asset, app
+from ..asset import Asset
 from ..consts import (
     GOOGLE_CONTACTS_SCOPE,
     GOOGLE_COPY_CONTACT_FAILED_MESSAGE,
@@ -25,7 +25,6 @@ from ..consts import (
     OTHER_CONTACTS_RESOURCE_NAME_PREFIX,
 )
 from ..helper import create_client, execute, normalize_mask
-from ..views import render_copy_contact
 
 
 class CopyContactParams(Params):
@@ -150,15 +149,6 @@ class CopyContactSummary(ActionOutput):
     total_contacts_copied: int = OutputField(example_values=[1])
 
 
-@app.action(
-    name="copy contact",
-    identifier="copy_contact",
-    description="Copy 'Other contact' to 'myContacts' group",
-    action_type="generic",
-    read_only=False,
-    summary_type=CopyContactSummary,
-    view_handler=render_copy_contact,
-)
 def copy_contact(params: CopyContactParams, soar: SOARClient, asset: Asset) -> CopyContactOutput:
     """Copy 'Other contact' to 'myContacts' group."""
     client = create_client(asset, [GOOGLE_CONTACTS_SCOPE, GOOGLE_OTHER_CONTACTS_SCOPE_READ_ONLY])

@@ -74,7 +74,7 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"__init__.py" = ["F401", "UP035"]  # __init__.py file exceptions
+"__init__.py" = ["UP035"]  # __init__.py file exceptions
 
 # Keep complexity below 28
 [tool.ruff.lint.mccabe]

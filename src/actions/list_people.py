@@ -17,7 +17,7 @@ from soar_sdk.action_results import ActionOutput, OutputField, PermissiveActionO
 from soar_sdk.exceptions import ActionFailure
 from soar_sdk.params import Param, Params
 
-from ..app import Asset, app
+from ..asset import Asset
 from ..consts import GOOGLE_CONTACTS_SCOPE, GOOGLE_LIST_PEOPLE_FAILED_MESSAGE
 from ..helper import create_client, error_message, normalize_mask, paginate, validate_limit
 
@@ -118,15 +118,6 @@ class ListPeopleSummary(ActionOutput):
     total_people_returned: int = OutputField(example_values=[1])
 
 
-@app.action(
-    name="list people",
-    identifier="list_people",
-    description="Lists authenticated user's contacts",
-    action_type="investigate",
-    read_only=True,
-    summary_type=ListPeopleSummary,
-    render_as="table",
-)
 def list_people(params: ListPeopleParams, soar: SOARClient, asset: Asset) -> list[ListPeopleOutput]:
     """Lists authenticated user's contacts."""
     client = create_client(asset, [GOOGLE_CONTACTS_SCOPE])

@@ -17,7 +17,7 @@ from soar_sdk.action_results import ActionOutput, OutputField, PermissiveActionO
 from soar_sdk.exceptions import ActionFailure
 from soar_sdk.params import Param, Params
 
-from ..app import Asset, app
+from ..asset import Asset
 from ..consts import GOOGLE_LIST_OTHER_CONTACTS_FAILED_MESSAGE, GOOGLE_OTHER_CONTACTS_SCOPE_READ_ONLY
 from ..helper import create_client, error_message, normalize_mask, paginate, validate_limit
 
@@ -95,16 +95,6 @@ class ListOtherContactsSummary(ActionOutput):
     total_other_contacts_returned: int = OutputField(alias="total_otherContacts_returned", example_values=[6])
 
 
-@app.action(
-    name="list other contacts",
-    identifier="list_other_contacts",
-    description="Lists all contacts that are not in a contact group",
-    action_type="investigate",
-    read_only=True,
-    summary_type=ListOtherContactsSummary,
-    verbose='This action lists all "Other contacts" which are contacts that are not in another contact group. These contacts are typically automatically created from interactions.',
-    render_as="table",
-)
 def list_other_contacts(params: ListOtherContactsParams, soar: SOARClient, asset: Asset) -> list[ListOtherContactsOutput]:
     """Lists all contacts that are not in a contact group."""
     client = create_client(asset, [GOOGLE_OTHER_CONTACTS_SCOPE_READ_ONLY])

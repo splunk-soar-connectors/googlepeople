@@ -17,7 +17,7 @@ from soar_sdk.action_results import ActionOutput, OutputField, PermissiveActionO
 from soar_sdk.exceptions import ActionFailure
 from soar_sdk.params import Param, Params
 
-from ..app import Asset, app
+from ..asset import Asset
 from ..consts import GOOGLE_CONTACTS_SCOPE, GOOGLE_GET_USER_PROFILE_FAILED_MESSAGE, GOOGLE_PROFILE_SCOPE
 from ..helper import create_client, execute, normalize_mask
 
@@ -97,15 +97,6 @@ class GetUserProfileSummary(ActionOutput):
     resource_id_returned: str | None = OutputField(example_values=["people/113211632970586460828"])
 
 
-@app.action(
-    name="get user profile",
-    identifier="get_user_profile",
-    description="Provides information about a person given account ID",
-    action_type="investigate",
-    read_only=True,
-    summary_type=GetUserProfileSummary,
-    render_as="table",
-)
 def get_user_profile(params: GetUserProfileParams, soar: SOARClient, asset: Asset) -> GetUserProfileOutput:
     """Provides information about a person given account ID."""
     if not params.resource_name.strip():

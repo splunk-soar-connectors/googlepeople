@@ -14,18 +14,14 @@
 # and limitations under the License.
 from soar_sdk.action_results import PermissiveActionOutput
 
-from .app import app
-
 
 def view_context(output):
     return {"results": [{"data": [item.model_dump(by_alias=True) for item in output]}]}
 
 
-@app.view_handler(template="googlepeople_copy_contact.html")
 def render_copy_contact(output: list[PermissiveActionOutput]) -> dict:
     return view_context(output)
 
 
-@app.view_handler(template="googlepeople_list_directory.html")
 def render_list_directory(output: list[PermissiveActionOutput]) -> dict:
     return view_context(output)
