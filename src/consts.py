@@ -1,4 +1,4 @@
-# File: googlepeople_consts.py
+# File: consts.py
 #
 # Copyright (c) 2021-2026 Splunk Inc.
 #
