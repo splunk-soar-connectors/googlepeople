@@ -1,5 +1,5 @@
 **Unreleased**
-* Update the Splunk SOAR SDK to 7.3.0.
+* Update the Splunk SOAR SDK to 10.0.0, which uses HTTPX2.
 * Convert all five Google People actions and test connectivity to the Splunk SOAR SDK.
 * Preserve app version 1.1.11, app ID, action names and identifiers, delegated service-account authentication, per-action scopes, parameters, summaries, raw API result fields, CEF metadata, table columns and custom views.
 * Require Splunk SOAR 7.0.0 or later (previously 6.3.0), following the SDK minimum.
