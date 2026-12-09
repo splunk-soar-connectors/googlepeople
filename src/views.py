@@ -15,13 +15,9 @@
 from soar_sdk.action_results import PermissiveActionOutput
 
 
-def view_context(output):
-    return {"results": [{"data": [item.model_dump(by_alias=True) for item in output]}]}
+def render_copy_contact(outputs: list[PermissiveActionOutput]) -> dict:
+    return {"contacts": outputs}
 
 
-def render_copy_contact(output: list[PermissiveActionOutput]) -> dict:
-    return view_context(output)
-
-
-def render_list_directory(output: list[PermissiveActionOutput]) -> dict:
-    return view_context(output)
+def render_list_directory(outputs: list[PermissiveActionOutput]) -> dict:
+    return {"contacts": outputs}
