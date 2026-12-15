@@ -92,6 +92,12 @@ To enable scopes please complete the following steps:
   - 'https://www.googleapis.com/auth/userinfo.profile'
 - Click **Authorize** .
 
+### Make Request
+
+Use a relative Google People API v1 path such as `/v1/people:searchContacts` for `endpoint` and
+pass query values in `query_parameters`. The action uses the Google Contacts scope and always
+verifies TLS certificates, even when `verify_ssl` is set to `false`.
+
 ## Port Information
 
 The app uses HTTP/ HTTPS protocol for communicating with the Google People server. Below are the

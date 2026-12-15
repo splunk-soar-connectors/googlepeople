@@ -102,6 +102,12 @@ To enable scopes please complete the following steps:
   - 'https://www.googleapis.com/auth/userinfo.profile'
 - Click **Authorize** .
 
+### Make Request
+
+Use a relative Google People API v1 path such as `/v1/people:searchContacts` for `endpoint` and
+pass query values in `query_parameters`. The action uses the Google Contacts scope and always
+verifies TLS certificates, even when `verify_ssl` is set to `false`.
+
 ## Port Information
 
 The app uses HTTP/ HTTPS protocol for communicating with the Google People server. Below are the
@@ -433,12 +439,12 @@ Read only: **False**
 PARAMETER | REQUIRED | DESCRIPTION | TYPE | CONTAINS
 --------- | -------- | ----------- | ---- | --------
 **http_method** | required | The HTTP method to use for the request. | string | |
-**endpoint** | required | Relative Google People API v1 endpoint, such as '/v1/people:searchContacts'. Do not include a URL, query string, or fragment. This request uses the Google Contacts scope. | string | |
+**endpoint** | required | The endpoint to send the request to. | string | |
 **headers** | optional | The headers to send with the request (JSON object). An example is {'Content-Type': 'application/json'} | string | |
 **query_parameters** | optional | Parameters to append to the URL (JSON object or query string). An example is ?key=value&key2=value2 | string | |
 **body** | optional | The body to send with the request (JSON object). An example is {'key': 'value', 'key2': 'value2'} | string | |
 **timeout** | optional | The timeout for the request in seconds. | numeric | |
-**verify_ssl** | optional | TLS certificate verification must be enabled for the Google People API. | boolean | |
+**verify_ssl** | optional | Whether to verify the SSL certificate. Default is True. | boolean | |
 
 #### Action Output
 

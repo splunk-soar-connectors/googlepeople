@@ -21,7 +21,7 @@ from requests import RequestException
 from soar_sdk.action_results import MakeRequestOutput
 from soar_sdk.exceptions import ActionFailure
 from soar_sdk.logging import getLogger
-from soar_sdk.params import MakeRequestParams, Param
+from soar_sdk.params import MakeRequestParams
 
 from ..asset import Asset
 from ..consts import GOOGLE_CONTACTS_SCOPE
@@ -36,21 +36,6 @@ DEFAULT_REQUEST_TIMEOUT = 30
 MAX_REQUEST_TIMEOUT = 300
 BLOCKED_HEADERS = {"authorization", "host", "proxy-authorization", "cookie", "content-length", "transfer-encoding"}
 ALLOWED_METHODS = {"GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS"}
-
-
-class GooglePeopleMakeRequestParams(MakeRequestParams):
-    endpoint: str = Param(
-        description=(
-            "Relative Google People API v1 endpoint, such as '/v1/people:searchContacts'. "
-            "Do not include a URL, query string, or fragment. This request uses the Google Contacts scope."
-        ),
-        required=True,
-    )
-    verify_ssl: bool = Param(
-        description="TLS certificate verification must be enabled for the Google People API.",
-        required=False,
-        default=True,
-    )
 
 
 def _request_url(endpoint: str) -> str:
@@ -122,7 +107,7 @@ def _parse_query_parameters(raw_parameters: str | None) -> dict | list[tuple[str
     return parsed
 
 
-def make_request(params: GooglePeopleMakeRequestParams, asset: Asset) -> MakeRequestOutput:
+def make_request(params: MakeRequestParams, asset: Asset) -> MakeRequestOutput:
     """Send an authenticated request to a relative Google People API v1 endpoint."""
     url = _request_url(params.endpoint)
     headers = _parse_headers(params.headers)
@@ -133,8 +118,6 @@ def make_request(params: GooglePeopleMakeRequestParams, asset: Asset) -> MakeReq
     method = params.http_method.upper()
     if method not in ALLOWED_METHODS:
         raise ActionFailure(f"Unsupported HTTP method: {params.http_method}")
-    if params.verify_ssl is False:
-        raise ActionFailure("verify_ssl must be enabled for the Google People API")
 
     body = None
     json_body = None

@@ -25,7 +25,11 @@ from src.app import app
 from src.consts import GOOGLE_CONTACTS_SCOPE
 
 
-def test_make_request_refreshes_and_sends_authorized_request(monkeypatch):
+@pytest.mark.parametrize(
+    "ssl_params",
+    [pytest.param({}, id="verify-ssl-omitted"), pytest.param({"verify_ssl": False}, id="verify-ssl-false")],
+)
+def test_make_request_refreshes_and_sends_authorized_request(monkeypatch, ssl_params):
     module = import_module("src.actions.make_request")
     handler = app.get_actions()["make_request"]
     calls = []
@@ -55,6 +59,7 @@ def test_make_request_refreshes_and_sends_authorized_request(monkeypatch):
         endpoint="/v1/people/me/connections",
         query_parameters='{"personFields":"names"}',
         timeout=17,
+        **ssl_params,
     )
     result = handler.__wrapped__(params, asset)
 
@@ -78,7 +83,6 @@ def test_make_request_refreshes_and_sends_authorized_request(monkeypatch):
     [
         ({"endpoint": "/v2/people/me"}, "The endpoint must be a Google People API v1 path beginning with '/v1/'"),
         ({"http_method": "TRACE"}, "Unsupported HTTP method: TRACE"),
-        ({"verify_ssl": False}, "verify_ssl must be enabled for the Google People API"),
     ],
 )
 def test_invalid_request_records_failed_action_result(monkeypatch, overrides, expected_message):
