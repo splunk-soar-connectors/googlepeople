@@ -1,7 +1,7 @@
 # Google People
 
 Publisher: Splunk <br>
-Connector Version: 1.1.12 <br>
+Connector Version: 2.0.0 <br>
 Product Vendor: Google <br>
 Product Name: Google People <br>
 Minimum Product Version: 7.0.0
