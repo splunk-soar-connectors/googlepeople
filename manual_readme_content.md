@@ -40,6 +40,10 @@ This app uses the oauth2client module, which is licensed under the Apache Softwa
 This app uses the pyasn1-modules module, which is licensed under the BSD License (BSD-2-Clause),
 Copyright (c) Ilya Etingof.
 
+#### requests
+
+This app uses the requests module, which is licensed under the Apache License, Version 2.0.
+
 #### rsa
 
 This app uses the rsa module, which is licensed under the Apache Software License (ASL 2), Copyright
@@ -87,6 +91,12 @@ To enable scopes please complete the following steps:
   - 'https://www.googleapis.com/auth/directory.readonly'
   - 'https://www.googleapis.com/auth/userinfo.profile'
 - Click **Authorize** .
+
+### Make Request
+
+Use a relative Google People API v1 path such as `/v1/people:searchContacts` for `endpoint` and
+pass query values in `query_parameters`. The action uses the Google Contacts scope and always
+verifies TLS certificates, even when `verify_ssl` is set to `false`.
 
 ## Port Information
 

@@ -1,0 +1,24 @@
+{#
+Copyright (c) 2026 Splunk Inc.
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0
+#}
+<script>
+  (function () {
+    const table = document.getElementById({{ ('googlepeople-results-' ~ this_widget_uuid)|tojson }});
+    $(table).DataTable({
+      pageLength: 5,
+      paging: {{ (contacts|length > 5)|tojson }},
+      searching: false,
+      lengthChange: false,
+      language: {
+        paginate: {
+          previous: "<i class='fa fa-angle-left fa-lg'></i>",
+          next: "<i class='fa fa-angle-right fa-lg'></i>"
+        }
+      },
+      dom: '<"top">rt<"bottom"p><"clear">'
+    });
+  }());
+</script>
