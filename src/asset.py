@@ -16,5 +16,9 @@ from soar_sdk.asset import AssetField, BaseAsset, FieldCategory
 
 
 class Asset(BaseAsset):
-    key_json: str = AssetField(description="Contents of service account JSON file", sensitive=True, category=FieldCategory.CONNECTIVITY)
+    key_json: str = AssetField(
+        description="Contents of service account JSON file",
+        sensitive=True,
+        category=FieldCategory.CONNECTIVITY,
+    )
     login_email: str = AssetField(description="Login email", category=FieldCategory.CONNECTIVITY)

@@ -27,7 +27,10 @@ from src.consts import GOOGLE_CONTACTS_SCOPE
 
 @pytest.mark.parametrize(
     "ssl_params",
-    [pytest.param({}, id="verify-ssl-omitted"), pytest.param({"verify_ssl": False}, id="verify-ssl-false")],
+    [
+        pytest.param({}, id="verify-ssl-omitted"),
+        pytest.param({"verify_ssl": False}, id="verify-ssl-false"),
+    ],
 )
 def test_make_request_refreshes_and_sends_authorized_request(monkeypatch, ssl_params):
     module = import_module("src.actions.make_request")
@@ -81,7 +84,10 @@ def test_make_request_refreshes_and_sends_authorized_request(monkeypatch, ssl_pa
 @pytest.mark.parametrize(
     "overrides,expected_message",
     [
-        ({"endpoint": "/v2/people/me"}, "The endpoint must be a Google People API v1 path beginning with '/v1/'"),
+        (
+            {"endpoint": "/v2/people/me"},
+            "The endpoint must be a Google People API v1 path beginning with '/v1/'",
+        ),
         ({"http_method": "TRACE"}, "Unsupported HTTP method: TRACE"),
     ],
 )

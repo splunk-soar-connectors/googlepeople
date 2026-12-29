@@ -20,13 +20,19 @@ OTHER_CONTACTS_RESOURCE_NAME_PREFIX = "otherContacts/"
 
 # Constants relating to '_get_error_message_from_exception'
 ERROR_CODE_MESSAGE = "Error code unavailable"
-ERROR_MESSAGE_UNAVAILABLE = "Error message unavailable. Please check the asset configuration and|or action parameters"
+ERROR_MESSAGE_UNAVAILABLE = (
+    "Error message unavailable. Please check the asset configuration and|or action parameters"
+)
 PARSE_ERROR_MESSAGE = "Unable to parse the error message. Please check the asset configuration and|or action parameters"
 
 # Constants relating to '_validate_integer'
 INVALID_INTEGER_ERROR_MESSAGE = "Please provide a valid integer value in the {}"
-INVALID_NON_ZERO_NON_NEGATIVE_INTEGER_ERROR_MESSAGE = "Please provide a valid non-zero positive integer value in the {}"
-INVALID_COMMA_SEPARATED_ERROR_MESSAGE = "Please provide valid comma-seprated value in the '{}' action parameter"
+INVALID_NON_ZERO_NON_NEGATIVE_INTEGER_ERROR_MESSAGE = (
+    "Please provide a valid non-zero positive integer value in the {}"
+)
+INVALID_COMMA_SEPARATED_ERROR_MESSAGE = (
+    "Please provide valid comma-seprated value in the '{}' action parameter"
+)
 
 LIMIT_KEY = "'limit' action parameter"
 

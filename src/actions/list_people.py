@@ -65,7 +65,9 @@ class ListPeopleEmailAddressesMetadataOutput(PermissiveActionOutput):
 class ListPeopleEmailAddressesOutput(PermissiveActionOutput):
     type: str = OutputField(example_values=["work"])
     formattedType: str = OutputField(example_values=["Work"])
-    value: str = OutputField(cef_types=["email"], example_values=["user@example.com"], column_name="Email")
+    value: str = OutputField(
+        cef_types=["email"], example_values=["user@example.com"], column_name="Email"
+    )
     metadata: ListPeopleEmailAddressesMetadataOutput = OutputField()
 
 
@@ -107,7 +109,9 @@ class ListPeopleOutput(PermissiveActionOutput):
     names: list[ListPeopleNamesOutput] = OutputField()
     etag: str = OutputField(example_values=["%EgcBAj0JPjcuGgQBAgUHIgxYcEJzUVA3cmlaWT0="])
     resourceName: str = OutputField(
-        cef_types=["googlepeople resource name"], example_values=["people/c6275782728248360584"], column_name="Resource Name"
+        cef_types=["googlepeople resource name"],
+        example_values=["people/c6275782728248360584"],
+        column_name="Resource Name",
     )
     emailAddresses: list[ListPeopleEmailAddressesOutput] = OutputField()
     metadata: ListPeopleMetadataOutput = OutputField()
@@ -126,7 +130,11 @@ def list_people(params: ListPeopleParams, soar: SOARClient, asset: Asset) -> lis
     try:
         records = paginate(client, "list_people", fields, limit)
     except Exception as error:
-        raise ActionFailure(f"{GOOGLE_LIST_PEOPLE_FAILED_MESSAGE}. {error_message(error)}") from error
+        raise ActionFailure(
+            f"{GOOGLE_LIST_PEOPLE_FAILED_MESSAGE}. {error_message(error)}"
+        ) from error
     soar.set_summary(ListPeopleSummary(total_people_returned=len(records)))
-    soar.set_message(f"Successfully retrieved {len(records)} user{'' if len(records) == 1 else 's'}")
+    soar.set_message(
+        f"Successfully retrieved {len(records)} user{'' if len(records) == 1 else 's'}"
+    )
     return [ListPeopleOutput(**record) for record in records]

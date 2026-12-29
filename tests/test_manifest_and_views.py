@@ -12,8 +12,16 @@ from src.app import app
 
 
 def render_view(action, *results):
-    context = {"QS": {}, "container": 12, "app": 1, "no_connection": False, "google_maps_key": False}
-    runs = [({"total_objects": len(results), "total_objects_successful": len(results)}, list(results))]
+    context = {
+        "QS": {},
+        "container": 12,
+        "app": 1,
+        "no_connection": False,
+        "google_maps_key": False,
+    }
+    runs = [
+        ({"total_objects": len(results), "total_objects_successful": len(results)}, list(results))
+    ]
     html = app.get_actions()[action].meta.view_handler(action, runs, context)
     assert context["prerender"]
     assert html.lstrip().startswith("<div")

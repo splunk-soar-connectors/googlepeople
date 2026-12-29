@@ -18,17 +18,25 @@ from soar_sdk.exceptions import ActionFailure
 from soar_sdk.params import Param, Params
 
 from ..asset import Asset
-from ..consts import GOOGLE_CONTACTS_SCOPE, GOOGLE_GET_USER_PROFILE_FAILED_MESSAGE, GOOGLE_PROFILE_SCOPE
+from ..consts import (
+    GOOGLE_CONTACTS_SCOPE,
+    GOOGLE_GET_USER_PROFILE_FAILED_MESSAGE,
+    GOOGLE_PROFILE_SCOPE,
+)
 from ..helper import create_client, execute, normalize_mask
 
 
 class GetUserProfileParams(Params):
     # Keep the mask non-optional so its default applies when omitted.
     resource_name: str = Param(
-        description="Resource name of the person to provide info about", cef_types=["googlepeople resource name"], primary=True
+        description="Resource name of the person to provide info about",
+        cef_types=["googlepeople resource name"],
+        primary=True,
     )
     person_fields: str = Param(
-        required=False, description="Comma-separated list of fields to be returned for the person", default="names,emailAddresses"
+        required=False,
+        description="Comma-separated list of fields to be returned for the person",
+        default="names,emailAddresses",
     )
 
 
@@ -67,7 +75,9 @@ class GetUserProfileNamesOutput(PermissiveActionOutput):
 
 class GetUserProfileEmailAddressesMetadataSourceOutput(PermissiveActionOutput):
     id: str = OutputField(example_values=["116919555361086422724"])
-    type: str = OutputField(example_values=["DOMAIN_PROFILE"], column_name="Email Address Source Type")
+    type: str = OutputField(
+        example_values=["DOMAIN_PROFILE"], column_name="Email Address Source Type"
+    )
 
 
 class GetUserProfileEmailAddressesMetadataOutput(PermissiveActionOutput):
@@ -79,7 +89,9 @@ class GetUserProfileEmailAddressesMetadataOutput(PermissiveActionOutput):
 class GetUserProfileEmailAddressesOutput(PermissiveActionOutput):
     type: str = OutputField(example_values=["other"])
     formattedType: str = OutputField(example_values=["Other"])
-    value: str = OutputField(cef_types=["email"], example_values=["user@example.com"], column_name="Email")
+    value: str = OutputField(
+        cef_types=["email"], example_values=["user@example.com"], column_name="Email"
+    )
     metadata: GetUserProfileEmailAddressesMetadataOutput = OutputField()
 
 
@@ -88,7 +100,9 @@ class GetUserProfileOutput(PermissiveActionOutput):
     etag: str = OutputField(example_values=["%EgcBAj0JPjcuGgQBAgUH"])
     names: list[GetUserProfileNamesOutput] = OutputField()
     resourceName: str = OutputField(
-        cef_types=["googlepeople resource name"], example_values=["people/113211632970586460828"], column_name="Resource Name"
+        cef_types=["googlepeople resource name"],
+        example_values=["people/113211632970586460828"],
+        column_name="Resource Name",
     )
     emailAddresses: list[GetUserProfileEmailAddressesOutput] = OutputField()
 
@@ -97,7 +111,9 @@ class GetUserProfileSummary(ActionOutput):
     resource_id_returned: str | None = OutputField(example_values=["people/113211632970586460828"])
 
 
-def get_user_profile(params: GetUserProfileParams, soar: SOARClient, asset: Asset) -> GetUserProfileOutput:
+def get_user_profile(
+    params: GetUserProfileParams, soar: SOARClient, asset: Asset
+) -> GetUserProfileOutput:
     """Provides information about a person given account ID."""
     if not params.resource_name.strip():
         raise ActionFailure("Required parameters are not specified or are blank: ['resource_name']")
@@ -106,7 +122,11 @@ def get_user_profile(params: GetUserProfileParams, soar: SOARClient, asset: Asse
     client = create_client(asset, [GOOGLE_PROFILE_SCOPE, GOOGLE_CONTACTS_SCOPE])
     fields = normalize_mask(params.person_fields, "person fields")
     response = execute(
-        lambda: client.people().get(resourceName=params.resource_name, sources=["READ_SOURCE_TYPE_CONTACT"], personFields=fields),
+        lambda: client.people().get(
+            resourceName=params.resource_name,
+            sources=["READ_SOURCE_TYPE_CONTACT"],
+            personFields=fields,
+        ),
         GOOGLE_GET_USER_PROFILE_FAILED_MESSAGE,
         include_unexpected_error=False,
     )

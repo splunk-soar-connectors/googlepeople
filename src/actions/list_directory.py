@@ -89,7 +89,9 @@ class ListDirectoryPhoneNumbersOutput(PermissiveActionOutput):
 
 class ListDirectoryOutput(PermissiveActionOutput):
     etag: str = OutputField(example_values=["%EgcBAj0JPjcuGgMBBwg="])
-    resourceName: str = OutputField(cef_types=["googlepeople resource name"], example_values=["people/113211632970586460828"])
+    resourceName: str = OutputField(
+        cef_types=["googlepeople resource name"], example_values=["people/113211632970586460828"]
+    )
     names: list[ListDirectoryNamesOutput] = OutputField()
     emailAddresses: list[ListDirectoryEmailAddressesOutput] = OutputField()
     phoneNumbers: list[ListDirectoryPhoneNumbersOutput] = OutputField()
@@ -99,7 +101,9 @@ class ListDirectorySummary(ActionOutput):
     total_people_returned: int = OutputField(example_values=[7])
 
 
-def list_directory(params: ListDirectoryParams, soar: SOARClient, asset: Asset) -> list[ListDirectoryOutput]:
+def list_directory(
+    params: ListDirectoryParams, soar: SOARClient, asset: Asset
+) -> list[ListDirectoryOutput]:
     """Lists all contacts and profiles in the user's domain directory."""
     client = create_client(asset, [GOOGLE_DIRECTORY_SCOPE_READ_ONLY])
     fields = normalize_mask(params.read_mask, "read mask")
@@ -107,7 +111,11 @@ def list_directory(params: ListDirectoryParams, soar: SOARClient, asset: Asset) 
     try:
         records = paginate(client, "list_directory", fields, limit)
     except Exception as error:
-        raise ActionFailure(f"{GOOGLE_LIST_DIRECTORY_FAILED_MESSAGE}. {error_message(error)}") from error
+        raise ActionFailure(
+            f"{GOOGLE_LIST_DIRECTORY_FAILED_MESSAGE}. {error_message(error)}"
+        ) from error
     soar.set_summary(ListDirectorySummary(total_people_returned=len(records)))
-    soar.set_message(f"Successfully retrieved {len(records)} {'person' if len(records) == 1 else 'people'}")
+    soar.set_message(
+        f"Successfully retrieved {len(records)} {'person' if len(records) == 1 else 'people'}"
+    )
     return [ListDirectoryOutput(**record) for record in records]

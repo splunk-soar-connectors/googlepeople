@@ -30,7 +30,9 @@ from ..helper import create_client, execute, normalize_mask
 class CopyContactParams(Params):
     # Keep the mask non-optional so its default applies when omitted.
     resource_name: str = Param(
-        description='Resource name of the "Other contact" to copy', cef_types=["googlepeople resource name"], primary=True
+        description='Resource name of the "Other contact" to copy',
+        cef_types=["googlepeople resource name"],
+        primary=True,
     )
     copy_mask: str = Param(
         required=False,
@@ -139,7 +141,9 @@ class CopyContactOutput(PermissiveActionOutput):
     etag: str = OutputField(example_values=["%EgcBAj0JPjcuGgQBAgUHIgxkaU5rT3hHZm5BVT0="])
     metadata: CopyContactMetadataOutput = OutputField()
     memberships: list[CopyContactMembershipsOutput] = OutputField()
-    resourceName: str = OutputField(cef_types=["googlepeople resource name"], example_values=["people/c6464643871230266672"])
+    resourceName: str = OutputField(
+        cef_types=["googlepeople resource name"], example_values=["people/c6464643871230266672"]
+    )
     phoneNumbers: list[CopyContactPhoneNumbersOutput] = OutputField()
     emailAddresses: list[CopyContactEmailAddressesOutput] = OutputField()
     names: list[CopyContactNamesOutput] = OutputField()
@@ -156,7 +160,9 @@ def copy_contact(params: CopyContactParams, soar: SOARClient, asset: Asset) -> C
         raise ActionFailure("Resource name of contact to be copied must be 'otherContact'")
     fields = normalize_mask(params.copy_mask, "copy mask")
     response = execute(
-        lambda: client.otherContacts().copyOtherContactToMyContactsGroup(resourceName=params.resource_name, body={"copyMask": fields}),
+        lambda: client.otherContacts().copyOtherContactToMyContactsGroup(
+            resourceName=params.resource_name, body={"copyMask": fields}
+        ),
         GOOGLE_COPY_CONTACT_FAILED_MESSAGE,
         include_unexpected_error=False,
     )

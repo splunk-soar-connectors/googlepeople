@@ -15,7 +15,13 @@ from soar_sdk.exceptions import ActionFailure
 from src.app import app
 
 
-LEGACY_API_ACTIONS = ["copy_contact", "get_user_profile", "list_directory", "list_other_contacts", "list_people"]
+LEGACY_API_ACTIONS = [
+    "copy_contact",
+    "get_user_profile",
+    "list_directory",
+    "list_other_contacts",
+    "list_people",
+]
 
 
 def request_for(client, action):
@@ -62,7 +68,11 @@ def test_empty_masks_are_rejected(action, monkeypatch):
     handler = app.get_actions()[action]
     monkeypatch.setattr(module, "create_client", Mock(return_value=Mock()))
     field = (
-        "copy_mask" if action == "copy_contact" else ("read_mask" if action in ["list_directory", "list_other_contacts"] else "person_fields")
+        "copy_mask"
+        if action == "copy_contact"
+        else (
+            "read_mask" if action in ["list_directory", "list_other_contacts"] else "person_fields"
+        )
     )
     params = {field: " , , "}
     if "resource_name" in handler.params_class.model_fields:
@@ -111,7 +121,11 @@ def test_api_errors_keep_legacy_messages(action, http_error, monkeypatch):
     module = importlib.import_module(f"src.actions.{action}")
     handler = app.get_actions()[action]
     client = Mock()
-    error = HttpError(Response({"status": "403"}), b'{"error":{"message":"Denied"}}') if http_error else RuntimeError("Denied")
+    error = (
+        HttpError(Response({"status": "403"}), b'{"error":{"message":"Denied"}}')
+        if http_error
+        else RuntimeError("Denied")
+    )
     request_for(client, action).return_value.execute.side_effect = error
     monkeypatch.setattr(module, "create_client", Mock(return_value=client))
     params = {}

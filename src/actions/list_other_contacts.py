@@ -18,7 +18,10 @@ from soar_sdk.exceptions import ActionFailure
 from soar_sdk.params import Param, Params
 
 from ..asset import Asset
-from ..consts import GOOGLE_LIST_OTHER_CONTACTS_FAILED_MESSAGE, GOOGLE_OTHER_CONTACTS_SCOPE_READ_ONLY
+from ..consts import (
+    GOOGLE_LIST_OTHER_CONTACTS_FAILED_MESSAGE,
+    GOOGLE_OTHER_CONTACTS_SCOPE_READ_ONLY,
+)
 from ..helper import create_client, error_message, normalize_mask, paginate, validate_limit
 
 
@@ -63,7 +66,9 @@ class ListOtherContactsEmailAddressesMetadataOutput(PermissiveActionOutput):
 
 
 class ListOtherContactsEmailAddressesOutput(PermissiveActionOutput):
-    value: str = OutputField(cef_types=["email"], example_values=["user@example.com"], column_name="Email")
+    value: str = OutputField(
+        cef_types=["email"], example_values=["user@example.com"], column_name="Email"
+    )
     metadata: ListOtherContactsEmailAddressesMetadataOutput = OutputField()
     type: str = OutputField(example_values=["other"])
     formattedType: str = OutputField(example_values=["Other"])
@@ -85,17 +90,23 @@ class ListOtherContactsOutput(PermissiveActionOutput):
     etag: str = OutputField(example_values=["%EgcBAj0JPjcuGgECIgxwRmJmNytycjB4RT0="])
     names: list[ListOtherContactsNamesOutput] = OutputField()
     resourceName: str = OutputField(
-        cef_types=["googlepeople resource name"], example_values=["otherContacts/c7758487217073173859"], column_name="Resource Name"
+        cef_types=["googlepeople resource name"],
+        example_values=["otherContacts/c7758487217073173859"],
+        column_name="Resource Name",
     )
     emailAddresses: list[ListOtherContactsEmailAddressesOutput] = OutputField()
     metadata: ListOtherContactsMetadataOutput = OutputField()
 
 
 class ListOtherContactsSummary(ActionOutput):
-    total_other_contacts_returned: int = OutputField(alias="total_otherContacts_returned", example_values=[6])
+    total_other_contacts_returned: int = OutputField(
+        alias="total_otherContacts_returned", example_values=[6]
+    )
 
 
-def list_other_contacts(params: ListOtherContactsParams, soar: SOARClient, asset: Asset) -> list[ListOtherContactsOutput]:
+def list_other_contacts(
+    params: ListOtherContactsParams, soar: SOARClient, asset: Asset
+) -> list[ListOtherContactsOutput]:
     """Lists all contacts that are not in a contact group."""
     client = create_client(asset, [GOOGLE_OTHER_CONTACTS_SCOPE_READ_ONLY])
     fields = normalize_mask(params.read_mask, "read mask")
@@ -103,7 +114,11 @@ def list_other_contacts(params: ListOtherContactsParams, soar: SOARClient, asset
     try:
         records = paginate(client, "list_other_contacts", fields, limit)
     except Exception as error:
-        raise ActionFailure(f"{GOOGLE_LIST_OTHER_CONTACTS_FAILED_MESSAGE}. {error_message(error)}") from error
+        raise ActionFailure(
+            f"{GOOGLE_LIST_OTHER_CONTACTS_FAILED_MESSAGE}. {error_message(error)}"
+        ) from error
     soar.set_summary(ListOtherContactsSummary(total_other_contacts_returned=len(records)))
-    soar.set_message(f"Successfully retrieved {len(records)} otherContact{'' if len(records) == 1 else 's'}")
+    soar.set_message(
+        f"Successfully retrieved {len(records)} otherContact{'' if len(records) == 1 else 's'}"
+    )
     return [ListOtherContactsOutput(**record) for record in records]

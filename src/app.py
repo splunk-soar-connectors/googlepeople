@@ -55,10 +55,16 @@ def test_connectivity(soar: SOARClient, asset: Asset) -> None:
         raise
     logger.info("Getting list of connections")
     try:
-        client.people().connections().list(resourceName="people/me", personFields="names,emailAddresses").execute()
+        client.people().connections().list(
+            resourceName="people/me", personFields="names,emailAddresses"
+        ).execute()
     except Exception as error:
         logger.info("Test Connectivity Failed")
-        message = unescape(UnicodeDammit(error_message(error)).unicode_markup.encode("utf-8").decode("unicode_escape"))
+        message = unescape(
+            UnicodeDammit(error_message(error))
+            .unicode_markup.encode("utf-8")
+            .decode("unicode_escape")
+        )
         raise ActionFailure(f"Error while listing connections. {message}") from error
     logger.info("Test Connectivity Passed")
 

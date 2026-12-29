@@ -34,7 +34,14 @@ logger = getLogger()
 PEOPLE_API_BASE_URL = "https://people.googleapis.com"
 DEFAULT_REQUEST_TIMEOUT = 30
 MAX_REQUEST_TIMEOUT = 300
-BLOCKED_HEADERS = {"authorization", "host", "proxy-authorization", "cookie", "content-length", "transfer-encoding"}
+BLOCKED_HEADERS = {
+    "authorization",
+    "host",
+    "proxy-authorization",
+    "cookie",
+    "content-length",
+    "transfer-encoding",
+}
 ALLOWED_METHODS = {"GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS"}
 
 
@@ -51,15 +58,21 @@ def _request_url(endpoint: str) -> str:
     path = parsed.path
     decoded_path = unquote(path)
     if parsed.scheme or parsed.netloc or parsed.query or parsed.fragment:
-        raise ActionFailure("Provide a relative API path only; use query_parameters for query values")
+        raise ActionFailure(
+            "Provide a relative API path only; use query_parameters for query values"
+        )
     if any(char.isspace() or ord(char) < 32 or ord(char) == 127 for char in decoded_path):
-        raise ActionFailure("The endpoint must not contain encoded whitespace or control characters")
+        raise ActionFailure(
+            "The endpoint must not contain encoded whitespace or control characters"
+        )
     if "\\" in decoded_path or any(part in {".", ".."} for part in decoded_path.split("/")):
         raise ActionFailure("The endpoint path contains an invalid path segment")
 
     normalized_path = path if path.startswith("/") else f"/{path}"
     if not normalized_path.startswith("/v1/") or len(normalized_path) <= len("/v1/"):
-        raise ActionFailure("The endpoint must be a Google People API v1 path beginning with '/v1/'")
+        raise ActionFailure(
+            "The endpoint must be a Google People API v1 path beginning with '/v1/'"
+        )
     return f"{PEOPLE_API_BASE_URL}{normalized_path}"
 
 
@@ -71,11 +84,15 @@ def _parse_headers(raw_headers: str | None) -> dict[str, str]:
         parsed = json.loads(raw_headers)
     except (json.JSONDecodeError, TypeError) as error:
         raise ActionFailure("headers must be a JSON object") from error
-    if not isinstance(parsed, dict) or any(not isinstance(key, str) or not isinstance(value, str) for key, value in parsed.items()):
+    if not isinstance(parsed, dict) or any(
+        not isinstance(key, str) or not isinstance(value, str) for key, value in parsed.items()
+    ):
         raise ActionFailure("headers must be a JSON object containing string keys and values")
     blocked = BLOCKED_HEADERS.intersection(key.lower() for key in parsed)
     if blocked:
-        raise ActionFailure(f"The following headers are managed by the app and cannot be set: {', '.join(sorted(blocked))}")
+        raise ActionFailure(
+            f"The following headers are managed by the app and cannot be set: {', '.join(sorted(blocked))}"
+        )
     headers.update(parsed)
     return headers
 
@@ -88,11 +105,15 @@ def _parse_query_parameters(raw_parameters: str | None) -> dict | list[tuple[str
     except (json.JSONDecodeError, TypeError):
         query = raw_parameters[1:] if raw_parameters.startswith("?") else raw_parameters
         if "#" in query or any(ord(char) < 32 or ord(char) == 127 for char in query):
-            raise ActionFailure("query_parameters contains an invalid fragment or control character")
+            raise ActionFailure(
+                "query_parameters contains an invalid fragment or control character"
+            )
         try:
             pairs = parse_qsl(query, keep_blank_values=True, strict_parsing=True)
         except ValueError as error:
-            raise ActionFailure("query_parameters must be a JSON object or a valid query string") from error
+            raise ActionFailure(
+                "query_parameters must be a JSON object or a valid query string"
+            ) from error
         if not pairs:
             raise ActionFailure("query_parameters must contain at least one key/value pair")
         return pairs
@@ -100,10 +121,15 @@ def _parse_query_parameters(raw_parameters: str | None) -> dict | list[tuple[str
         raise ActionFailure("JSON query_parameters must be an object with string keys")
     scalar_types = (str, int, float, bool, type(None))
     if any(
-        not isinstance(value, scalar_types) and (not isinstance(value, list) or any(not isinstance(item, scalar_types) for item in value))
+        not isinstance(value, scalar_types)
+        and (
+            not isinstance(value, list) or any(not isinstance(item, scalar_types) for item in value)
+        )
         for value in parsed.values()
     ):
-        raise ActionFailure("JSON query_parameters values must be strings, numbers, booleans, null, or lists of these values")
+        raise ActionFailure(
+            "JSON query_parameters values must be strings, numbers, booleans, null, or lists of these values"
+        )
     return parsed
 
 
@@ -122,12 +148,16 @@ def make_request(params: MakeRequestParams, asset: Asset) -> MakeRequestOutput:
     body = None
     json_body = None
     if params.body:
-        content_type = next((value for key, value in headers.items() if key.lower() == "content-type"), "")
+        content_type = next(
+            (value for key, value in headers.items() if key.lower() == "content-type"), ""
+        )
         if "json" in content_type.lower():
             try:
                 json_body = json.loads(params.body)
             except (json.JSONDecodeError, TypeError) as error:
-                raise ActionFailure("body must contain valid JSON when Content-Type is JSON") from error
+                raise ActionFailure(
+                    "body must contain valid JSON when Content-Type is JSON"
+                ) from error
         else:
             body = params.body
 

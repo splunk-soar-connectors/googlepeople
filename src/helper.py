@@ -56,17 +56,23 @@ def create_credentials(asset, scopes):
             "Please provide a valid value for the 'Contents of service account JSON file' asset configuration parameter"
         ) from error
     if not is_email(asset.login_email):
-        raise ActionFailure("Please provide a valid value for the 'Login email' asset configuration parameter")
+        raise ActionFailure(
+            "Please provide a valid value for the 'Login email' asset configuration parameter"
+        )
     try:
         # Google service-account JWT delegation is not a client-credentials flow.
         # Keep Google's credential refresh and per-action scopes as in the legacy app.
         credentials = service_account.Credentials.from_service_account_info(key_dict, scopes=scopes)
     except Exception as error:
-        raise ActionFailure(f"Unable to get the credentials from the key json. {error_message(error)}") from error
+        raise ActionFailure(
+            f"Unable to get the credentials from the key json. {error_message(error)}"
+        ) from error
     try:
         credentials = credentials.with_subject(asset.login_email)
     except Exception as error:
-        raise ActionFailure(f"Failed to create delegated credentials. {error_message(error)}") from error
+        raise ActionFailure(
+            f"Failed to create delegated credentials. {error_message(error)}"
+        ) from error
 
     return credentials
 
@@ -120,12 +126,20 @@ def paginate(client, action_id, fields, limit):
             response = client.otherContacts().list(**kwargs).execute()
             page_items = response.get("otherContacts")
         elif action_id == "list_directory":
-            kwargs.update(sources=["DIRECTORY_SOURCE_TYPE_DOMAIN_CONTACT", "DIRECTORY_SOURCE_TYPE_DOMAIN_PROFILE"], readMask=fields)
+            kwargs.update(
+                sources=[
+                    "DIRECTORY_SOURCE_TYPE_DOMAIN_CONTACT",
+                    "DIRECTORY_SOURCE_TYPE_DOMAIN_PROFILE",
+                ],
+                readMask=fields,
+            )
             response = client.people().listDirectoryPeople(**kwargs).execute()
             page_items = response.get("people")
         else:
             kwargs.update(sources=["READ_SOURCE_TYPE_CONTACT"], personFields=fields)
-            response = client.people().connections().list(resourceName="people/me", **kwargs).execute()
+            response = (
+                client.people().connections().list(resourceName="people/me", **kwargs).execute()
+            )
             page_items = response.get("connections")
         if page_items:
             items.extend(page_items)
@@ -141,7 +155,9 @@ def paginate(client, action_id, fields, limit):
         if len(items) == before:
             consecutive_empty_pages += 1
             if consecutive_empty_pages >= 3:
-                raise RuntimeError("Pagination stopped after the API returned 3 consecutive empty pages")
+                raise RuntimeError(
+                    "Pagination stopped after the API returned 3 consecutive empty pages"
+                )
         else:
             consecutive_empty_pages = 0
         seen_page_tokens.add(next_page_token)
@@ -155,5 +171,9 @@ def execute(request_factory, failure_message, include_unexpected_error=True):
     except HttpError as error:
         raise ActionFailure(f"{failure_message}. {error_message(error)}") from error
     except Exception as error:
-        message = f"{failure_message}. {error_message(error)}" if include_unexpected_error else failure_message
+        message = (
+            f"{failure_message}. {error_message(error)}"
+            if include_unexpected_error
+            else failure_message
+        )
         raise ActionFailure(message) from error
