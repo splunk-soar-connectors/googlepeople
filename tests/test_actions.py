@@ -14,7 +14,6 @@ from soar_sdk.exceptions import ActionFailure
 
 from src.app import app
 
-
 LEGACY_API_ACTIONS = [
     "copy_contact",
     "get_user_profile",

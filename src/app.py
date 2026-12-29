@@ -25,7 +25,6 @@ from .asset import Asset
 from .consts import GOOGLE_CONTACTS_SCOPE
 from .helper import create_client, error_message
 
-
 logger = getLogger()
 
 
