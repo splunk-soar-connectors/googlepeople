@@ -1,4 +1,4 @@
-# File: get_user_profile.py
+# This source file is get_user_profile.py.
 #
 # Copyright (c) 2021-2026 Splunk Inc.
 #

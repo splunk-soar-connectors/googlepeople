@@ -1,4 +1,4 @@
-# File: app.py
+# This source file is app.py.
 #
 # Copyright (c) 2021-2026 Splunk Inc.
 #

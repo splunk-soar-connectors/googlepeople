@@ -1,4 +1,4 @@
-# File: copy_contact.py
+# This source file is copy_contact.py.
 #
 # Copyright (c) 2021-2026 Splunk Inc.
 #

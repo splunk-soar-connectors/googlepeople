@@ -1,4 +1,4 @@
-# File: list_people.py
+# This source file is list_people.py.
 #
 # Copyright (c) 2021-2026 Splunk Inc.
 #

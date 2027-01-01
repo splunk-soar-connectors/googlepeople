@@ -1,4 +1,4 @@
-# File: list_directory.py
+# This source file is list_directory.py.
 #
 # Copyright (c) 2021-2026 Splunk Inc.
 #

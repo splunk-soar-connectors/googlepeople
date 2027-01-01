@@ -1,4 +1,4 @@
-# File: list_other_contacts.py
+# This source file is list_other_contacts.py.
 #
 # Copyright (c) 2021-2026 Splunk Inc.
 #

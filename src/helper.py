@@ -1,4 +1,4 @@
-# File: helper.py
+# This source file is helper.py.
 #
 # Copyright (c) 2021-2026 Splunk Inc.
 #

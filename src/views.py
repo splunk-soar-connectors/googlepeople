@@ -1,4 +1,4 @@
-# File: views.py
+# This source file is views.py.
 #
 # Copyright (c) 2021-2026 Splunk Inc.
 #

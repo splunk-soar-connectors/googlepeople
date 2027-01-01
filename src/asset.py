@@ -1,4 +1,4 @@
-# File: asset.py
+# This source file is asset.py.
 #
 # Copyright (c) 2021-2026 Splunk Inc.
 #
